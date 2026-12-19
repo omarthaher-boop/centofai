@@ -1,135 +1,107 @@
-# CentofAi
+# vinext-starter
 
-Die zentrale Plattform für Künstliche Intelligenz. News, Tools, Kurse und Workshops – alles an einem Ort, um KI besser zu verstehen und produktiv einzusetzen.
+A clean full-stack starter running on
+[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
+Drizzle support.
 
-🔗 **Live**: [https://www.centofai.com](https://www.centofai.com)
+## Prerequisites
 
----
+- Node.js `>=22.13.0`
+- Linux with `flock`, `curl`, and GNU `timeout`
 
-## Features
+## Sites Lifecycle
 
-- **KI-News** – Täglich kuratierte Nachrichten aus der KI-Welt (12+ Artikel, 7 Kategorien)
-- **KI-Tools-Verzeichnis** – Übersicht von 100+ Tools in 17 Kategorien, mit Suchfunktion
-- **Kurse & Workshops** – 15+ Kurse zu KI, Automatisierung und Digitalisierung
-- **Projekt-Vorschläge** – Besucher können Ideen einreichen (gespeichert in DB + E-Mail-Benachrichtigung)
-- **Intelligenter Website-Chatbot** – KI-gestützte Projektberatung für Websites, Apps und Automatisierungen
-- **Newsletter** – E-Mail-Anmeldung
-- **Light/Dark Mode** – Umschaltbarer Theme-Toggle
-- **Responsive Design** – Optimiert für Desktop, Tablet und Mobile
+The Sites lifecycle CLI runs the locked dependency install before returning this checkout. Edit the source under `app/`, then checkpoint when a coherent milestone is ready to inspect or share. The remote Sites builder runs `npm run build` against the pushed commit. Do not repeat install or build as a normal pre-checkpoint step.
 
----
+This starter does not use `wrangler.jsonc`.
 
-## Tech Stack
+`install:ci` is intentionally a single, non-retrying `npm ci`. It refuses a concurrent install for the same project, consumes a matching image-seeded npm cache with `--prefer-offline` while retaining registry fallback for a missing cache object, otherwise downloads and verifies the complete vinext tarball recorded in `package-lock.json`, limits npm to one socket, and terminates a stalled install. `build` applies a short timeout. These helpers target Linux and use GNU `timeout`; they are not native macOS scripts.
 
-| Layer | Technologie |
-|-------|-------------|
-| Frontend | React 19, TypeScript, Tailwind CSS, Framer Motion |
-| Backend | Express 5, TypeScript, Drizzle ORM |
-| Datenbank | PostgreSQL |
-| E-Mail | Nodemailer (SMTP via Infomaniak) |
-| KI-Chatbot | OpenAI Responses API |
-| Build | Vite (Frontend), esbuild (Backend) |
-| Monorepo | pnpm workspaces |
+Scripts that need writable project-scoped home, npm, XDG, and temporary paths use `scripts/sites-env.sh`. The `dev` and `start` scripts honor the caller's runtime environment and keep Wrangler logs inside the checkout. The generated `.sites-runtime/` directory is disposable and ignored by Git.
 
----
+## Included Shape
 
-## Projektstruktur
+- edit site code under `app/`
+- `app/chatgpt-auth.ts` provides optional dispatch-owned ChatGPT sign-in helpers
+- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
+- `vite.config.ts` simulates declared bindings for local development
+- `db/index.ts` reads the D1 binding from the Cloudflare Worker environment
+- `db/schema.ts` starts intentionally empty
+- `examples/d1/` contains an optional D1 example surface
+- `drizzle.config.ts` supports local migration generation when needed
 
-```
-├── artifacts/
-│   ├── centofai/          # React + Vite Frontend
-│   └── api-server/        # Express API Server
-├── lib/
-│   ├── api-spec/          # OpenAPI Spec + Codegen
-│   └── db/                # Drizzle ORM + PostgreSQL Schema
-└── pnpm-workspace.yaml
-```
+## Workspace Auth Headers
 
----
+OpenAI workspace sites can read the current user's email from
+`oai-authenticated-user-email`.
 
-## Setup
+SIWC-authenticated workspace sites may also receive
+`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
+`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
+`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
 
-### Voraussetzungen
-- Node.js 24+
-- pnpm
-- PostgreSQL (Replit liefert eine integrierte DB)
+Treat the full name as optional and fall back to email when it is absent:
 
-### Installation
+```tsx
+import { headers } from "next/headers";
 
-```bash
-# Abhängigkeiten installieren
-pnpm install
+export default async function Home() {
+  const requestHeaders = await headers();
+  const email = requestHeaders.get("oai-authenticated-user-email");
+  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
+  const fullName =
+    encodedFullName &&
+    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
+      "percent-encoded-utf-8"
+      ? decodeURIComponent(encodedFullName)
+      : null;
 
-# Datenbank-Schema pushen
-pnpm --filter @workspace/db run push
-
-# API-Schemas neu generieren (OpenAPI -> Zod)
-pnpm --filter @workspace/api-spec run codegen
+  const displayName = fullName ?? email;
+  // ...
+}
 ```
 
-### Development
+## Optional Dispatch-Owned ChatGPT Sign-In
 
-```bash
-# API-Server starten (Port 8080)
-pnpm --filter @workspace/api-server run dev
+Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
+optional or required ChatGPT sign-in:
 
-# Frontend starten (Port 23941)
-pnpm --filter @workspace/centofai run dev
-```
+- Use `getChatGPTUser()` for optional signed-in UI.
+- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
+  anonymous visitors through Sign in with ChatGPT.
+- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
+  browser links or actions.
+- Pass a same-origin relative `returnTo` path for the destination after sign-in
+  or sign-out. The helper validates and safely encodes it.
+- Mark protected pages with `export const dynamic = "force-dynamic"` because
+  they depend on per-request identity headers.
 
-### Build
+Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
+OAuth cookies, and identity header injection. Do not implement app routes for
+those reserved paths. Routes that do not import and call the helper remain
+anonymous-compatible.
 
-```bash
-pnpm run typecheck
-pnpm --filter @workspace/centofai run build
-pnpm --filter @workspace/api-server run build
-```
+SIWC establishes identity only; it does not prove workspace membership. Use the
+Sites hosting platform's access policy controls for workspace-wide restrictions,
+or enforce explicit server-side membership or allowlist checks.
 
----
+Use SIWC for account pages, user-specific dashboards, saved records, and write
+actions tied to the current ChatGPT user. Leave public content anonymous.
 
-## Umgebungsvariablen
+## Diagnostic Commands
 
-Das Backend benötigt folgende Umgebungsvariablen:
+- `npm run install:ci`: perform the one bounded lockfile install
+- `npm run dev`: start the Vite/Vinext development server
+- `npm run build`: build the deployable Sites artifact
+- `npm run start`: start the built Vinext application
+- `npm test`: build and verify the rendered development-preview metadata
+- `npm run db:generate`: generate Drizzle migrations after schema changes
 
-| Variable | Beschreibung | Beispiel |
-|----------|-------------|----------|
-| `DATABASE_URL` | PostgreSQL Connection String | `postgres://user:pass@host:5432/db` |
-| `SMTP_HOST` | SMTP-Server | `mail.infomaniak.com` |
-| `SMTP_PORT` | SMTP-Port | `587` |
-| `SMTP_USER` | E-Mail-Adresse | `info@centofai.com` |
-| `SMTP_PASS` | E-Mail-Passwort | `dein-passwort` |
-| `SESSION_SECRET` | Session-Verschlüsselung | (automatisch in Replit) |
-| `OPENAI_API_KEY` | Serverseitiger OpenAI API-Key für den Website-Chatbot | `sk-...` |
-| `OPENAI_CHAT_MODEL` | Optionales Chatbot-Modell | `gpt-5-mini` |
+Use build commands for targeted diagnosis after a remote failure, not as part of the normal checkpoint path.
 
-`OPENAI_API_KEY` darf ausschließlich als geschützte Server-Umgebungsvariable gesetzt werden und niemals als `VITE_*`-Variable oder im Frontend-Code.
+The timeout defaults can be overridden for a controlled canary with `SITES_INSTALL_TIMEOUT`, `SITES_INSTALL_KILL_AFTER`, `SITES_BUILD_TIMEOUT`, and `SITES_BUILD_KILL_AFTER`. A timeout fails the command; the helpers never retry an unchanged install or build.
 
----
+## Learn More
 
-## API-Endpunkte
-
-| Methode | Endpunkt | Beschreibung |
-|---------|----------|--------------|
-| GET | `/api/healthz` | Health Check |
-| POST | `/api/proposals` | Projekt-Vorschlag einreichen |
-| POST | `/api/chat` | Intelligenter Website-Chatbot |
-
----
-
-## Deployment
-
-### Infomaniak Webhosting
-
-1. **DNS-Einträge** setzen:
-   - A-Record `@` → `128.65.195.180`
-   - A-Record `www` → `128.65.195.180`
-
-2. **Frontend** bauen (`pnpm --filter @workspace/centofai run build`) und den `dist/public/`-Ordner auf den Webspace hochladen.
-
-3. **Backend** (optional): Auf einem separaten Server mit Node.js betreiben oder einen Serverless-Ansatz wählen.
-
----
-
-## Lizenz
-
-© 2025 CentofAi. Alle Rechte vorbehalten.
+- [vinext Documentation](https://github.com/cloudflare/vinext)
+- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)

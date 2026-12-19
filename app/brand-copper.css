@@ -1,0 +1,55 @@
+/* CentofAi · Charcoal / Mist / Copper. Shared across all language routes. */
+:root {
+  --brand-charcoal:#242329; --brand-mist:#becfd4; --brand-copper:#3b82f6;
+  --bg:#e0f5ed; --surface:rgba(255,255,255,.86); --surface-solid:#fff; --surface-soft:#e2eaed;
+  --text:#242329; --muted:#4c595f; --line:rgba(36,35,41,.17);
+  --purple:#2563eb; --purple-2:#2563eb; --blue:#2563eb; --teal:#526b75;
+  --focus-ring:#2563eb; --header:rgba(224,245,237,.92);
+  --shadow:0 28px 80px rgba(36,35,41,.13); --card-shadow:0 18px 50px rgba(36,35,41,.08);
+  --hero-fade:rgba(224,245,237,.99); --hero-fade-soft:rgba(224,245,237,.78);
+  --home-hero-bg:#e0f5ed; --home-hero-fade:rgba(224,245,237,.99); --home-hero-fade-soft:rgba(224,245,237,.75);
+}
+:root[data-theme="dark"] {
+  --bg:#242329; --surface:rgba(47,46,53,.86); --surface-solid:#2e2d34; --surface-soft:#29282f;
+  --text:#becfd4; --muted:#b4c3c8; --line:rgba(190,207,212,.19);
+  --purple:#3b82f6; --purple-2:#3b82f6; --blue:#3b82f6; --teal:#becfd4;
+  --focus-ring:#3b82f6; --header:rgba(36,35,41,.92);
+  --shadow:0 28px 80px rgba(0,0,0,.24); --card-shadow:0 18px 50px rgba(0,0,0,.18);
+  --hero-fade:rgba(36,35,41,.99); --hero-fade-soft:rgba(36,35,41,.78);
+  --home-hero-bg:#242329; --home-hero-fade:rgba(36,35,41,.99); --home-hero-fade-soft:rgba(36,35,41,.75);
+}
+.hero h1 em { color:var(--purple); background:none; -webkit-text-fill-color:currentColor; }
+.main-nav a:after { background:var(--brand-copper); }
+:is(.header-cta,.button.primary,.sidebar-next,.wizard-save,.contact-submit,.builder-success>a) {
+  color:#242329; background:#3b82f6; box-shadow:0 12px 30px rgba(59,130,246,.15);
+}
+:is(.header-cta,.button.primary,.sidebar-next,.wizard-save,.contact-submit):hover { background:#60a5fa; }
+:is(.project-builder-shell,.website-builder,.mobile-app-builder,.ai-tool-builder) {
+  --builder-bg:#242329; --builder-surface:#2e2d34; --builder-surface-2:#35343b;
+  --builder-line:rgba(190,207,212,.22); --builder-muted:#becfd4;
+  --wb-bg:#242329; --wb-surface:#2e2d34; --wb-surface-2:#35343b;
+  --wb-line:rgba(190,207,212,.22); --wb-muted:#becfd4;
+}
+:root[data-theme="light"] :is(.project-builder-shell,.website-builder,.mobile-app-builder,.ai-tool-builder) {
+  --builder-bg:#e0f5ed; --builder-surface:#fff; --builder-surface-2:#e2eaed;
+  --builder-line:rgba(36,35,41,.17); --builder-muted:#4c595f;
+  --wb-bg:#e0f5ed; --wb-surface:#fff; --wb-surface-2:#e2eaed;
+  --wb-line:rgba(36,35,41,.17); --wb-muted:#4c595f;
+}
+/* Brand artwork is neutral metal; actual product screenshots retain their content. */
+.brand-monogram img,.product-hub-logo img { filter:none; }
+.services-hero-image,.products-hero-image,.work-hero-image,.about-hero-media img,
+.solution-reference-preview img { filter:grayscale(.95) sepia(.12); }
+:root[data-theme="light"] :is(.services-hero-image,.products-hero-image,.work-hero-image,.about-hero-media img) { filter:grayscale(.95) sepia(.12); }
+.cai-chat-root { --cai-accent:#3b82f6; --cai-accent-2:#3b82f6; --cai-cyan:#becfd4; }
+.cai-theme-light { --cai-accent:#2563eb; --cai-surface:rgba(255,255,255,.97); --cai-text:#242329; --cai-muted:#4c595f; }
+.cai-theme-dark { --cai-surface:rgba(36,35,41,.98); --cai-text:#becfd4; --cai-muted:#b4c3c8; }
+:is(.cai-avatar,.cai-mini-avatar,.cai-launcher,.cai-input-shell button,.cai-bubble-user) { color:#242329; background:#3b82f6; }
+/* Copper is darkened for small accent text on light surfaces. */
+:root[data-theme="light"] :is(.section-label,.eyebrow,.section-heading>span,.theme-catalog-meta span:first-child,.theme-card-heading>span) { color:#2563eb; }
+:is(.skip-link,.card-link:hover i,.solution-card:hover .solution-card-link i,.contact-success-icon,.service-overview-card>a:hover i,.price-badge,.price-card-cta span,.website-referral>div:first-child span,.website-expansion>a,.module-icon,.website-catalog-copy li>i) { background:#3b82f6; color:#242329; }
+/* Preserve the original logo outlines and give the Ai suffix its copper accent. */
+@supports (mask-image:url("/centofai-wordmark-dark.png")) {
+  .brand-wordmark { background:linear-gradient(90deg,var(--text) 0 75%,#3b82f6 75% 100%); mask:url("/centofai-wordmark-dark.png") center/contain no-repeat; }
+  .brand-wordmark img { opacity:0; }
+}
