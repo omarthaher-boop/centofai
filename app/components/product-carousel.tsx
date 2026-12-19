@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import SwipeGallery from "./swipe-gallery";
+import CentolyMobileGallery from "./centoly-mobile-gallery";
 const ids=['fahrtdoc-product','dabtlist-product','centoly-product','plalendo-product'];
 const names=['FahrtDoc','DABTLIST','Centoly','Plalendo'];
 export default function ProductCarousel({language}:{language:'de'|'en'}){
@@ -21,6 +22,7 @@ export default function ProductCarousel({language}:{language:'de'|'en'}){
  {i===2&&<div className={`centoly-product-view centoly-view-${centolyView}`}><img className="product-supplied-image" src={centolyView===0?'/products/centoly-profiles.png':'/products/centoly-cards.png'} width={centolyView===0?2048:944} height={centolyView===0?973:2048} loading="lazy" decoding="async" alt={centolyView===0?(de?'Centoly Originalansichten: Profile, Kontaktdaten, Auswahl und QR-Code':'Centoly original screens: profiles, contact details, selection and QR code'):(de?'Centoly Originalansicht: Meine Visitenkarten':'Centoly original screen: My business cards')}/></div>}
  {i===3&&<div className="studio-schedule"><div><b>plalendo</b><span>{de?'Konzeptvorschau':'Concept preview'}</span></div><h4>{de?'Ein Team. Ein Plan.':'One team. One plan.'}</h4><div className="studio-days">{(de?['Mo','Di','Mi','Do','Fr']:['Mon','Tue','Wed','Thu','Fri']).map(day=><span key={day}>{day}</span>)}</div><div className="studio-shifts" aria-hidden="true">{Array.from({length:20},(_,n)=><i key={n} className={`shift-${n%5}`}/>)}</div><p>{de?'Team- und Dienstplanung':'Team and shift planning'}</p></div>}
  </Link>
+ {i===2&&<CentolyMobileGallery language={language}/>}
  {i===2&&<div className="product-image-options" aria-label={de?'Centoly Produktbilder':'Centoly product images'}>{(de?['Profile & QR-Code','Meine Visitenkarten']:['Profiles & QR code','My business cards']).map((label,n)=><button key={label} aria-pressed={centolyView===n} onClick={()=>setCentolyView(n)}>{label}</button>)}</div>}
  </div>
  <div className="product-features"><h3>{de?'Das kann die App':'What the app does'}</h3><p>{item.text}</p></div>

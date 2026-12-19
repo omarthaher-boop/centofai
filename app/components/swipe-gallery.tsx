@@ -2,7 +2,7 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 export default function SwipeGallery({children,language,label,names,ids,variant="cards"}:{children:ReactNode;language:"de"|"en";label:string;names?:string[];ids?:string[];variant?:string}) {
  const track=useRef<HTMLDivElement>(null);const [active,setActive]=useState(0);const count=Children.count(children);
- function go(index:number, instant=false){const el=track.current;const child=el?.children[index] as HTMLElement|undefined;if(!el||!child)return;el.scrollTo({left:child.offsetLeft-parseFloat(getComputedStyle(el).paddingLeft),behavior:instant||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+ function go(index:number, instant=false){const el=track.current;const child=el?.children[index] as HTMLElement|undefined;if(!el||!child)return;setActive(index);el.scrollTo({left:child.offsetLeft-parseFloat(getComputedStyle(el).paddingLeft),behavior:instant||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
  useEffect(()=>{const move=()=>{const index=ids?.indexOf(location.hash.slice(1))??-1;if(index>=0)go(index,true);};move();window.addEventListener('hashchange',move);return()=>window.removeEventListener('hashchange',move);},[ids]);
  return <div className={`swipe-gallery swipe-${variant}`}>
  {names&&<div className="product-selector" aria-label={language==='de'?'Produkt auswählen':'Choose product'}>{names.map((name,i)=><button key={name} onClick={()=>go(i)} aria-pressed={i===active}>{name}</button>)}</div>}
