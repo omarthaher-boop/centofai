@@ -262,6 +262,10 @@ body { font-family:"Inter Variable",Arial,sans-serif; }
 .product-artwork{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .product-media-link{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;border:0;background:transparent;overflow:hidden}
 .product-supplied-image{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border:0;box-shadow:none;border-radius:0}
+/* Reveal the active page background around the original devices; do not tint app UI or QR codes. */
+.product-artwork-0 .product-supplied-image{--device-mask:url('/products/fahrtdoc-device-mask.svg')}
+.centoly-view-0 .product-supplied-image{--device-mask:url('/products/centoly-device-mask.svg')}
+.product-artwork-0 .product-supplied-image,.centoly-view-0 .product-supplied-image{-webkit-mask-image:var(--device-mask);mask-image:var(--device-mask);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .dabtlist-art{position:relative;display:block;width:100%;aspect-ratio:1638/854;overflow:hidden;border-radius:3.5% / 6.7%}
 .dabtlist-art img{position:absolute;display:block;max-width:none;width:104.1514%;height:107.9625%;left:-2.0757%;top:-3.9813%;object-fit:fill}
 .centoly-product-view{width:100%;min-height:390px;display:flex;align-items:center;justify-content:center}
