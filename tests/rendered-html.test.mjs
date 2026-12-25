@@ -887,12 +887,18 @@ test("rejects malformed and incomplete project enquiries before storage", async 
 });
 
 
-test("keeps home to one animated scene and moves further content to discovery", async () => {
+test("keeps the animated hero, German introduction and existing discovery pages", async () => {
  for (const [home, discover, label] of [["/de", "/de/entdecken", "Mehr entdecken"], ["/en", "/en/discover", "Discover more"]]) {
   const html = await (await fetchRoute(home)).text();
-  assert.equal((html.match(/<section\b/g) ?? []).length, 1);
-  assert.ok(html.includes(`href="${discover}"`));
-  assert.ok(html.includes(label));
+  assert.equal((html.match(/<section\b/g) ?? []).length, home === "/de" ? 2 : 1);
+  if (home === "/de") {
+   assert.ok(html.includes('Deine Bedürfnisse geben die Richtung vor.'));
+   assert.match(html, /href="\/de\/produkte"[^>]*>Unsere Tools entdecken<\/a>/);
+   assert.match(html, /<a(?=[^>]*class="button primary")(?=[^>]*href="\/de\/kontakt")[^>]*>Deine Idee besprechen<\/a>/);
+  } else {
+   assert.ok(html.includes(`href="${discover}"`));
+   assert.ok(html.includes(label));
+  }
   assert.ok(!html.includes('studio-hero-bottom'));
   assert.ok(!html.includes('<footer'));
   assert.ok(html.includes('studio-brain-art'));
