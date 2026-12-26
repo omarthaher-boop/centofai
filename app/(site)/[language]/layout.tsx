@@ -3,6 +3,7 @@ import "../../globals.css";
 import "../../theme-catalog.css";
 import "../../brand-copper.css";
 import "../../studio-editorial.css";
+import "../../home-showcase.css";
 import RootDocument from "../../root-document";
 import { globalStructuredData, type SeoLanguage } from "../../seo";
 

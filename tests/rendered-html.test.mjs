@@ -887,22 +887,29 @@ test("rejects malformed and incomplete project enquiries before storage", async 
 });
 
 
-test("keeps the animated hero, German introduction and existing discovery pages", async () => {
+test("keeps bilingual animated homepages and existing discovery pages", async () => {
  for (const [home, discover, label] of [["/de", "/de/entdecken", "Mehr entdecken"], ["/en", "/en/discover", "Discover more"]]) {
   const html = await (await fetchRoute(home)).text();
-  assert.equal((html.match(/<section\b/g) ?? []).length, home === "/de" ? 2 : 1);
   if (home === "/de") {
-   assert.ok(html.includes('Deine Bedürfnisse geben die Richtung vor.'));
-   assert.match(html, /href="\/de\/produkte"[^>]*>Unsere Tools entdecken<\/a>/);
-   assert.match(html, /<a(?=[^>]*class="button primary")(?=[^>]*href="\/de\/kontakt")[^>]*>Deine Idee besprechen<\/a>/);
+   assert.equal((html.match(/<section\b/g) ?? []).length, 3);
+   assert.match(html, /<a(?=[^>]*href="\/de\/produkte")[^>]*>Unsere Tools<\/a>/);
+   assert.match(html, /<a(?=[^>]*href="\/de\/kontakt")[^>]*>Deine Idee besprechen<\/a>/);
+   assert.match(html, /<a(?=[^>]*href="\/de\/projekt-starten")[^>]*>Projekt starten/);
+   assert.ok(html.includes('id="mehr"'));
+   assert.ok(html.includes('Starte dein Projekt'));
+   assert.ok(html.includes('<footer'));
   } else {
-   assert.ok(html.includes(`href="${discover}"`));
-   assert.ok(html.includes(label));
+   assert.equal((html.match(/<section\b/g) ?? []).length, 3);
+   assert.match(html, /<a(?=[^>]*href="\/en\/products")[^>]*>Our tools<\/a>/);
+   assert.match(html, /<a(?=[^>]*href="\/en\/contact")[^>]*>Discuss your idea<\/a>/);
+   assert.ok(html.includes('Ideas and control stay with people.'));
+   assert.ok(html.includes('Programming powered by AI.'));
+   assert.ok(html.includes('Discover more'));
+   assert.ok(html.includes('1 · Idea'));
+   assert.ok(html.includes('4 · Reviewed'));
+   assert.ok(!html.includes('Bankkonten'));
+   assert.ok(html.includes('<footer'));
   }
-  assert.ok(!html.includes('studio-hero-bottom'));
-  assert.ok(!html.includes('<footer'));
-  assert.ok(html.includes('studio-brain-art'));
-  assert.ok(html.includes('studio-orbit'));
   const response = await fetchRoute(discover);
   assert.equal(response.status, 200);
   const detail = await response.text();
@@ -911,16 +918,15 @@ test("keeps the animated hero, German introduction and existing discovery pages"
  }
 });
 
-test("preloads only the active hero variant, including blocked storage", async () => {
- const html = await (await fetchRoute('/de')).text();
+test("does not preload the retired brain artwork and handles blocked storage", async () => {
+ const html = await (await fetchRoute('/en')).text();
  const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes("localStorage.getItem('centof-theme')"));
  assert.ok(script);
  for (const theme of ['dark','light',null,'blocked']) {
   const links=[];const document={documentElement:{dataset:{}},createElement:()=>({}),head:{appendChild:link=>links.push(link)}};
-  runInNewContext(script,{document,location:{pathname:'/de'},localStorage:{getItem:()=>{if(theme==='blocked')throw Error('blocked');return theme;}}});
-  assert.equal(links.length,1);
-  assert.equal(links[0].href,`/centofai-home-hero-copper-${theme==='light'?'light':'dark'}.webp`);
-  assert.equal(links[0].fetchPriority,'high');
+  runInNewContext(script,{document,location:{pathname:'/en'},localStorage:{getItem:()=>{if(theme==='blocked')throw Error('blocked');return theme;}}});
+  assert.equal(links.length,0);
+  assert.equal(document.documentElement.dataset.theme, theme === "light" ? "light" : "dark");
  }
 });
 

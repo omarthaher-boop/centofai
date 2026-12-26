@@ -4,6 +4,7 @@ import LanguageMenu from "./language-menu";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SiteFooter from "./site-footer";
+import HomeShowcase from "./home-showcase";
 import BrandLogo from "./brand-logo";
 import ProductCarousel from "./product-carousel";
 import ProjectSolutionCards from "./project-solution-cards";
@@ -240,7 +241,9 @@ export default function HomeExperience({ language, discover = false }: { languag
     document.cookie = `centof-language=${next}; path=/; max-age=31536000; samesite=lax`;
   }
 
-  return <div ref={motionRoot} className={`site-shell studio-home ${discover ? "studio-discover" : "studio-landing"}${!discover && language === "de" ? " intro-refresh" : ""}${motionPaused ? " motion-paused" : ""}`} id="top">
+  if (!discover) return <HomeShowcase language={language} />;
+
+  return <div ref={motionRoot} className={`site-shell studio-home ${discover ? "studio-discover" : "studio-landing"}${motionPaused ? " motion-paused" : ""}`} id="top">
     <a className="skip-link" href="#main-content">{copy.skip}</a>
     <header className="site-header"><div className="header-inner"><Logo language={language} />
       <nav ref={navRef} id="main-navigation" className={menuOpen ? "main-nav open" : "main-nav"} aria-label={language === "de" ? "Hauptnavigation" : "Main navigation"}>{copy.nav.map((item, index) => <Link key={item} className={index === 0 && !discover ? "current" : ""} href={navTargets[language][index]} onClick={() => setMenuOpen(false)}>{item}</Link>)}</nav>
@@ -255,22 +258,9 @@ export default function HomeExperience({ language, discover = false }: { languag
       {!discover && <section className="studio-hero" aria-labelledby="hero-title">
         <div className="studio-hero-layout">
           <div className="studio-hero-copy">
-            {language === "de" ? <>
-              <h1 id="hero-title"><span>Ideen und Kontrolle beim Menschen.</span><span className="intro-accent">Programmierung durch KI.</span></h1>
-              <div className="intro-description">
-                <p>Wir beginnen mit dem, was Menschen brauchen. Aus echten Alltagsproblemen entwickeln wir einfache digitale Lösungen, die Zeit und Geld sparen.</p>
-                <p>Für Start-ups, kleine Unternehmen und Privatpersonen bauen wir gemeinsam bezahlbare Websites, Apps und Tools – passend zu deinen Bedürfnissen und mit deiner Mitgestaltung.</p>
-              </div>
-              <div className="studio-hero-actions intro-actions">
-                <Link className="button intro-tools" href="/de/produkte">Unsere Tools entdecken</Link>
-                <Link className="button primary" href="/de/kontakt">Deine Idee besprechen</Link>
-              </div>
-              <p className="intro-note">Du brauchst keine Programmier- oder KI-Kenntnisse.</p>
-            </> : <>
             <h1 id="hero-title"><span>Human clarity.</span><span>AI <em>power.</em></span></h1>
             <p className="studio-hero-description">{copy.titleStart}<br />{copy.titleAccent}</p>
             <div className="studio-hero-actions"><a className="button primary" href={projectStartPath}>{copy.primary}</a><Link className="button primary" href={language === "de" ? "/de/entdecken" : "/en/discover"}>{language === "de" ? "Mehr entdecken" : "Discover more"}</Link></div>
-            </>}
           </div>
           <div className="studio-stage" role="group" aria-label={copy.imageAlt}>
             <button className="motion-control" onClick={() => setMotionPaused(!motionPaused)} aria-pressed={motionPaused} aria-label={language === "de" ? (motionPaused ? "Animation fortsetzen" : "Animation pausieren") : (motionPaused ? "Resume animation" : "Pause animation")}>{motionPaused ? "▷" : "Ⅱ"}</button>
@@ -281,11 +271,6 @@ export default function HomeExperience({ language, discover = false }: { languag
           </div>
         </div>
         <div className="studio-masthead" aria-hidden="true">CENTOF<span>Ai</span></div>
-      </section>}
-
-      {!discover && language === "de" && <section className="intro-direction studio-container" aria-labelledby="intro-direction-title">
-        <h2 id="intro-direction-title">Deine Bedürfnisse geben die Richtung vor.</h2>
-        <p>Die Programmierung übernimmt KI. Konzept, Funktionen und Architektur werden von Menschen bestimmt, geprüft und kontrolliert. So können wir den Entwicklungsaufwand und die Kosten senken.</p>
       </section>}
 
       {discover && <>
