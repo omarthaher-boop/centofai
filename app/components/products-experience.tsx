@@ -1,4 +1,6 @@
 "use client";
+import MobileOverview from "./mobile-overview";
+import MobileOverviewEnglish from "./mobile-overview-en";
 import Link from "next/link";
 import LanguageMenu from "./language-menu";
 
@@ -169,7 +171,7 @@ export default function ProductsExperience({ language, view }: { language: Langu
   function saveLanguage(next: Language) { document.cookie = `centof-language=${next}; path=/; max-age=31536000; samesite=lax`; }
   return <div className="site-shell products-site" id="top"><a className="skip-link" href="#main-content">{copy.skip}</a>
     <header className="site-header"><div className="header-inner"><Logo language={language} /><nav ref={navRef} id="main-navigation" className={menuOpen ? "main-nav open" : "main-nav"} aria-label={language === "de" ? "Hauptnavigation" : "Main navigation"}>{copy.nav.map((item, index) => <Link key={item} className={index === 2 ? "current" : ""} href={copy.navLinks[index]} onClick={() => setMenuOpen(false)}>{item}</Link>)}</nav><div className="header-actions"><LanguageMenu language={language} de={paths.de[view]} en={paths.en[view]} /><a className="header-cta" href={language === "de" ? "/de/projekt-starten" : "/en/start-project"}>{copy.contact}</a><button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? copy.light : copy.dark}><ThemeIcon theme={theme} /></button><button ref={toggleRef} className={menuOpen ? "menu-toggle active" : "menu-toggle"} onClick={() => setMenuOpen(!menuOpen)} aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? (language === "de" ? "Navigation schließen" : "Close navigation") : copy.menu}><span /><span /><span /></button></div></div></header>
-    <main id="main-content">{view === "overview" ? <ProductsOverview language={language} /> : <FahrtDocPage language={language} />}</main>
+    <main id="main-content" className={view === "overview" ? "has-mo" : undefined}>{view === "overview" && (language === "de" ? <MobileOverview page="produkte" /> : <MobileOverviewEnglish page="produkte" />)}{view === "overview" ? <ProductsOverview language={language} /> : <FahrtDocPage language={language} />}</main>
     <SiteFooter language={language} />
   </div>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import Link from "next/link";
 import BrandLogo from "./brand-logo";
 import LanguageMenu from "./language-menu";
@@ -8,28 +8,28 @@ import SiteFooter from "./site-footer";
 import useMobileMenuAccessibility from "./use-mobile-menu-accessibility";
 import { AiArt, AppsArt, SceneCards, StatusSteps, WebArt } from "./home-showcase-art";
 
-export default function HomeShowcase({ language = "de" }: { language?: "de" | "en" }) {
-  const t = (de: string, en: string) => language === "de" ? de : en;
-  const nav = language === "de" ? [
-    ["Home", "/de"], ["Leistungen", "/de/leistungen"], ["Produkte", "/de/produkte"],
-    ["Arbeitsweise", "/de/arbeitsweise"], ["Über uns", "/de/ueber-uns"], ["Kontakt", "/de/kontakt"],
-  ] : [
-    ["Home", "/en"], ["Services", "/en/services"], ["Products", "/en/products"],
-    ["How we work", "/en/how-we-work"], ["About us", "/en/about"], ["Contact", "/en/contact"],
-  ];
-  const steps = language === "de" ? ["Idee", "Konzept", "Code", "Geprüft"] : ["Idea", "Concept", "Code", "Reviewed"];
-  const contactPath = t("/de/kontakt", "/en/contact");
-  const productsPath = t("/de/produkte", "/en/products");
-  const projectPath = t("/de/projekt-starten", "/en/start-project");
-  const offers = [
-    { title: "Apps", text: t("Für iPhone und Android, vom ersten Screen bis zum Store.", "For iPhone and Android, from the first screen to the app store."), href: t("/de/leistungen/mobile-apps", "/en/services/mobile-apps"), Art: AppsArt },
-    { title: t("KI-Tools", "AI tools"), text: t("Assistenten und Automationen für deinen Arbeitsalltag.", "Assistants and automation for your everyday work."), href: t("/de/leistungen/digitale-tools", "/en/services/digital-tools"), Art: AiArt },
-    { title: "Websites", text: t("Schnell, klar und auf jedem Gerät gut lesbar.", "Fast, clear and easy to read on every device."), href: t("/de/leistungen/websites", "/en/services/websites"), Art: WebArt },
-  ];
+const nav = [
+  ["Home", "/de"],
+  ["Leistungen", "/de/leistungen"],
+  ["Produkte", "/de/produkte"],
+  ["Arbeitsweise", "/de/arbeitsweise"],
+  ["Über uns", "/de/ueber-uns"],
+  ["Kontakt", "/de/kontakt"],
+] as const;
+
+const steps = ["Idee", "Konzept", "Code", "Geprüft"] as const;
+
+const offers = [
+  { title: "Apps", text: "Für iPhone und Android, vom ersten Screen bis zum Store.", href: "/de/leistungen/mobile-apps", Art: AppsArt },
+  { title: "KI-Tools", text: "Assistenten und Automationen für Ihren Arbeitsalltag.", href: "/de/leistungen/digitale-tools", Art: AiArt },
+  { title: "Websites", text: "Schnell, klar und auf jedem Gerät gut lesbar.", href: "/de/leistungen/websites", Art: WebArt },
+];
+
+export default function HomeShowcase() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [step, setStep] = useState(0);
-  const touchStart = useRef(0);
+  // Phones stack the four layers; the checked result is open first.
+  const [step, setStep] = useState(3);
   const stage = useRef<HTMLDivElement>(null);
   const { navRef, toggleRef } = useMobileMenuAccessibility(menuOpen, setMenuOpen);
 
@@ -37,10 +37,10 @@ export default function HomeShowcase({ language = "de" }: { language?: "de" | "e
     // This page is designed dark only. The stored preference stays untouched for all other pages.
     const root = document.documentElement;
     const previous = root.dataset.theme;
-    root.lang = language;
+    root.lang = "de";
     root.dataset.theme = "dark";
     return () => { if (previous) root.dataset.theme = previous; };
-  }, [language]);
+  }, []);
 
   useEffect(() => {
     const element = stage.current;
@@ -53,16 +53,9 @@ export default function HomeShowcase({ language = "de" }: { language?: "de" | "e
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    // Phones show one layer at a time and move on by themselves.
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setStep((current) => (current + 1) % steps.length), 3800);
-    return () => window.clearTimeout(timer);
-  }, [step, paused]);
-
-  function swipe(distance: number) {
-    if (Math.abs(distance) < 40) return;
-    setStep((current) => (current + (distance < 0 ? 1 : steps.length - 1)) % steps.length);
+  function openLayer(event: MouseEvent<HTMLDivElement>) {
+    const slot = (event.target as Element).closest(".hs-slot");
+    if (slot?.parentElement) setStep(Array.from(slot.parentElement.children).indexOf(slot));
   }
 
   function tilt(event: PointerEvent<HTMLDivElement>) {
@@ -80,49 +73,49 @@ export default function HomeShowcase({ language = "de" }: { language?: "de" | "e
   }
 
   return <div className={`hs${paused ? " hs-paused" : ""}`} id="top">
-    <a className="skip-link" href="#main-content">{t("Zum Inhalt springen", "Skip to content")}</a>
+    <a className="skip-link" href="#main-content">Zum Inhalt springen</a>
     <header className="hs-header">
       <div className="hs-nav">
-        <BrandLogo language={language} />
-        <nav ref={navRef} id="main-navigation" className={menuOpen ? "hs-links hs-open" : "hs-links"} aria-label={t("Hauptnavigation", "Main navigation")}>
-          {nav.map(([label, href]) => <Link key={href} href={href} aria-current={href === `/${language}` ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+        <BrandLogo language="de" />
+        <nav ref={navRef} id="main-navigation" className={menuOpen ? "hs-links hs-open" : "hs-links"} aria-label="Hauptnavigation">
+          {nav.map(([label, href]) => <Link key={href} href={href} aria-current={href === "/de" ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
         </nav>
         <div className="hs-actions">
-          <LanguageMenu language={language} de="/de" en="/en" />
-          <Link className="hs-cta" href={projectPath}>{t("Projekt starten", "Start a project")}</Link>
-          <button ref={toggleRef} type="button" className="hs-burger" onClick={() => setMenuOpen(!menuOpen)} aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? t("Navigation schließen", "Close navigation") : t("Navigation öffnen", "Open navigation")}><span /><span /><span /></button>
+          <LanguageMenu language="de" de="/de" en="/en" />
+          <Link className="hs-cta" href="/de/projekt-starten">Projekt starten</Link>
+          <button ref={toggleRef} type="button" className="hs-burger" onClick={() => setMenuOpen(!menuOpen)} aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Navigation schließen" : "Navigation öffnen"}><span /><span /><span /></button>
         </div>
       </div>
     </header>
 
     <main id="main-content">
       <section className="hs-hero" aria-labelledby="hero-title">
-        <h1 id="hero-title">{t("Ideen und Kontrolle beim Menschen.", "Ideas and control stay with people.")} <span>{t("Programmierung durch KI.", "Programming powered by AI.")}</span></h1>
-        <p className="hs-rotor">{t("Aus deiner Idee wird", "Your idea becomes")} <span className="hs-words"><span className="hs-word">{t("deine Website.", "your website.")}</span><span className="hs-word">{t("deine App.", "your app.")}</span><span className="hs-word">{t("dein KI-Tool.", "your AI tool.")}</span></span></p>
-        <p className="hs-lead">{t("Vom ersten Satz bis zur geprüften App: Du bestimmst die Richtung.", "From the first idea to a reviewed app: you set the direction.")}</p>
+        <h1 id="hero-title">Ideen und Kontrolle beim Menschen. <span>Programmierung durch KI.</span></h1>
+        <p className="hs-rotor">Aus Ihrer Idee wird <span className="hs-words"><span className="hs-word">Ihre Website.</span><span className="hs-word">Ihre App.</span><span className="hs-word">Ihr KI-Tool.</span></span></p>
+        <p className="hs-lead">Vom ersten Satz bis zur geprüften App: Sie bestimmen die Richtung.</p>
         <div className="hs-buttons">
-          <Link className="hs-button hs-solid" href={contactPath}>{t("Deine Idee besprechen", "Discuss your idea")}</Link>
-          <Link className="hs-button hs-line" href={productsPath}>{t("Unsere Tools", "Our tools")}</Link>
-          <a className="hs-button hs-soft" href="#mehr">{t("Mehr erfahren", "Discover more")} <span aria-hidden="true">↓</span></a>
+          <Link className="hs-button hs-solid" href="/de/kontakt">Ihre Idee besprechen</Link>
+          <Link className="hs-button hs-line" href="/de/produkte">Unsere Tools</Link>
+          <a className="hs-button hs-soft" href="#mehr">Mehr erfahren <span aria-hidden="true">↓</span></a>
         </div>
 
-        <div ref={stage} className="hs-stage" data-step={step} onPointerMove={tilt} onPointerLeave={levelOut} onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => swipe(event.changedTouches[0].clientX - touchStart.current)}>
-          <div className="hs-scene" role="img" aria-label={t("Beispiel in vier Schritten: Idee, Konzept, Code und geprüftes Finanz-Dashboard", "Example in four steps: idea, concept, code and a reviewed finance dashboard")}>
-            <div className="hs-tilt" aria-hidden="true"><SceneCards language={language} /></div>
+        <div ref={stage} className="hs-stage" data-step={step} onPointerMove={tilt} onPointerLeave={levelOut} onClick={openLayer}>
+          <div className="hs-scene" role="img" aria-label="Beispiel in vier Schritten: Idee, Konzept, Code und geprüftes Finanz-Dashboard">
+            <div className="hs-tilt" aria-hidden="true"><SceneCards /></div>
           </div>
         </div>
-        <div className="hs-steps" role="group" aria-label={t("Schritt wählen", "Choose a step")}>
+        <div className="hs-steps" role="group" aria-label="Schritt wählen">
           {steps.map((label, index) => <button key={label} type="button" aria-pressed={step === index} onClick={() => setStep(index)}><b>{index + 1}</b>{label}</button>)}
         </div>
-        <div className="hs-status" aria-hidden="true"><StatusSteps language={language} /></div>
-        <button type="button" className="hs-pause" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? t("Animation fortsetzen", "Resume animation") : t("Animation pausieren", "Pause animation")}</button>
+        <div className="hs-status" aria-hidden="true"><StatusSteps /></div>
+        <button type="button" className="hs-pause" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? "Animation fortsetzen" : "Animation pausieren"}</button>
       </section>
 
       <section className="hs-offers" id="mehr" aria-labelledby="offers-title">
-        <h2 id="offers-title">{t("Apps, KI-Tools und Websites", "Apps, AI tools and websites")}</h2>
+        <h2 id="offers-title">Apps, KI-Tools und Websites</h2>
         <div className="hs-grid">
           {offers.map(({ title, text, href, Art }) => <article key={title} className="hs-tile">
-            <div className="hs-art" aria-hidden="true"><div><Art language={language} /></div></div>
+            <div className="hs-art" aria-hidden="true"><div><Art /></div></div>
             <h3><Link href={href}>{title}</Link></h3>
             <p>{text}</p>
           </article>)}
@@ -130,12 +123,12 @@ export default function HomeShowcase({ language = "de" }: { language?: "de" | "e
       </section>
 
       <section className="hs-start" aria-labelledby="start-title">
-        <h2 id="start-title">{t("Starte dein Projekt", "Start your project")}</h2>
-        <ol><li>{t("Idee schildern", "Share your idea")}</li><li>{t("Konzept abstimmen", "Agree on the concept")}</li><li>{t("Ergebnis prüfen", "Review the result")}</li></ol>
-        <Link className="hs-button hs-gradient" href={projectPath}>{t("Projekt starten", "Start a project")} <span aria-hidden="true">→</span></Link>
+        <h2 id="start-title">Starten Sie Ihr Projekt</h2>
+        <ol><li>Idee schildern</li><li>Konzept abstimmen</li><li>Ergebnis prüfen</li></ol>
+        <Link className="hs-button hs-gradient" href="/de/projekt-starten">Projekt starten <span aria-hidden="true">→</span></Link>
       </section>
     </main>
 
-    <SiteFooter language={language} />
+    <SiteFooter language="de" />
   </div>;
 }

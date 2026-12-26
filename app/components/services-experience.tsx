@@ -1,4 +1,6 @@
 "use client";
+import MobileOverview from "./mobile-overview";
+import MobileOverviewEnglish from "./mobile-overview-en";
 import Link from "next/link";
 import LanguageMenu from "./language-menu";
 
@@ -185,7 +187,7 @@ export default function ServicesExperience({ language, view }: { language: Langu
       </div>
     </div></header>
 
-    <main id="main-content">{view === "overview" ? <ServicesOverview language={language} /> : <ServiceDetail language={language} service={view} />}</main>
+    <main id="main-content" className={view === "overview" ? "has-mo" : undefined}>{view === "overview" && (language === "de" ? <MobileOverview page="leistungen" /> : <MobileOverviewEnglish page="leistungen" />)}{view === "overview" ? <ServicesOverview language={language} /> : <ServiceDetail language={language} service={view} />}</main>
 
     <section className="service-closing"><div><span className="section-label">{copy.closingEyebrow}</span><h2>{copy.closingTitle}</h2><p>{copy.closingText}</p></div><a className="button light" href={closingProjectPath}>{copy.closingCta}</a></section>
     <SiteFooter language={language} />

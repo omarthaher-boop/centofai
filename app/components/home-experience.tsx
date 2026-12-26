@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import SiteFooter from "./site-footer";
 import HomeShowcase from "./home-showcase";
+import HomeShowcaseEnglish from "./home-showcase-en";
 import BrandLogo from "./brand-logo";
 import ProductCarousel from "./product-carousel";
 import ProjectSolutionCards from "./project-solution-cards";
@@ -241,7 +242,7 @@ export default function HomeExperience({ language, discover = false }: { languag
     document.cookie = `centof-language=${next}; path=/; max-age=31536000; samesite=lax`;
   }
 
-  if (!discover) return <HomeShowcase language={language} />;
+  if (!discover) return language === "de" ? <HomeShowcase /> : <HomeShowcaseEnglish />;
 
   return <div ref={motionRoot} className={`site-shell studio-home ${discover ? "studio-discover" : "studio-landing"}${motionPaused ? " motion-paused" : ""}`} id="top">
     <a className="skip-link" href="#main-content">{copy.skip}</a>

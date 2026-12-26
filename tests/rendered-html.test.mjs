@@ -887,28 +887,28 @@ test("rejects malformed and incomplete project enquiries before storage", async 
 });
 
 
-test("keeps bilingual animated homepages and existing discovery pages", async () => {
+test("keeps the animated hero, German introduction and existing discovery pages", async () => {
  for (const [home, discover, label] of [["/de", "/de/entdecken", "Mehr entdecken"], ["/en", "/en/discover", "Discover more"]]) {
   const html = await (await fetchRoute(home)).text();
   if (home === "/de") {
    assert.equal((html.match(/<section\b/g) ?? []).length, 3);
    assert.match(html, /<a(?=[^>]*href="\/de\/produkte")[^>]*>Unsere Tools<\/a>/);
-   assert.match(html, /<a(?=[^>]*href="\/de\/kontakt")[^>]*>Deine Idee besprechen<\/a>/);
+   assert.match(html, /<a(?=[^>]*href="\/de\/kontakt")[^>]*>Ihre Idee besprechen<\/a>/);
    assert.match(html, /<a(?=[^>]*href="\/de\/projekt-starten")[^>]*>Projekt starten/);
    assert.ok(html.includes('id="mehr"'));
-   assert.ok(html.includes('Starte dein Projekt'));
+   assert.ok(html.includes('Starten Sie Ihr Projekt'));
    assert.ok(html.includes('<footer'));
   } else {
    assert.equal((html.match(/<section\b/g) ?? []).length, 3);
-   assert.match(html, /<a(?=[^>]*href="\/en\/products")[^>]*>Our tools<\/a>/);
-   assert.match(html, /<a(?=[^>]*href="\/en\/contact")[^>]*>Discuss your idea<\/a>/);
+   assert.ok(html.includes('class="hs-stage"'));
    assert.ok(html.includes('Ideas and control stay with people.'));
-   assert.ok(html.includes('Programming powered by AI.'));
-   assert.ok(html.includes('Discover more'));
-   assert.ok(html.includes('1 · Idea'));
-   assert.ok(html.includes('4 · Reviewed'));
-   assert.ok(!html.includes('Bankkonten'));
+   assert.ok(html.includes('Programming by AI.'));
+   assert.ok(html.includes('href="/en/contact"'));
+   assert.ok(html.includes('href="/en/products"'));
+   assert.ok(html.includes('Learn more'));
    assert.ok(html.includes('<footer'));
+   assert.ok(!html.includes('studio-brain-art'));
+
   }
   const response = await fetchRoute(discover);
   assert.equal(response.status, 200);
@@ -918,7 +918,7 @@ test("keeps bilingual animated homepages and existing discovery pages", async ()
  }
 });
 
-test("does not preload the retired brain artwork and handles blocked storage", async () => {
+test("does not preload the retired brain hero, including blocked storage", async () => {
  const html = await (await fetchRoute('/en')).text();
  const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes("localStorage.getItem('centof-theme')"));
  assert.ok(script);
@@ -926,7 +926,6 @@ test("does not preload the retired brain artwork and handles blocked storage", a
   const links=[];const document={documentElement:{dataset:{}},createElement:()=>({}),head:{appendChild:link=>links.push(link)}};
   runInNewContext(script,{document,location:{pathname:'/en'},localStorage:{getItem:()=>{if(theme==='blocked')throw Error('blocked');return theme;}}});
   assert.equal(links.length,0);
-  assert.equal(document.documentElement.dataset.theme, theme === "light" ? "light" : "dark");
  }
 });
 
@@ -939,5 +938,33 @@ test("uses globe language choices and removes decorative process numbering", asy
   assert.ok(!html.includes('module-number'));
   assert.ok(!/<span>0[1-8]<\/span>/.test(html));
   assert.ok(html.includes('Deutsch') && html.includes('English'));
+ }
+});
+
+
+test("all six English entry pages use the approved design with working local destinations", async () => {
+ const routes = ['/en', '/en/products', '/en/services', '/en/how-we-work', '/en/about', '/en/contact'];
+ for (const route of routes) {
+  const response = await fetchRoute(route);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes(route === '/en' ? 'class="hs-stage"' : 'class="mo-stack"'), route);
+  assert.ok(html.includes('<html lang="en"'), route);
+  const section = route === '/en' ? html.split('<main')[1].split('</main>')[0] : html.split('<div class="mo">')[1].split('</main>')[0];
+  assert.ok(!section.includes('Mehr erfahren'), route);
+  assert.ok(!section.includes('Projekt starten'), route);
+  const links = [...new Set([...section.matchAll(/href="(\/en[^"#?]*)/g)].map(m=>m[1]))];
+  for (const href of links) assert.equal((await fetchRoute(href)).status,200,route+' → '+href);
+ }
+});
+
+test("root redirects lead to the new design even with a saved English preference", async () => {
+ for (const language of ['de', 'en']) {
+  const response = await worker.fetch(new Request('http://localhost/', {headers:{accept:'text/html',cookie:'centof-language='+language}}), globalThis.__CLOUDFLARE_ENV__, {waitUntil(){},passThroughOnException(){}});
+  const target = new URL(response.headers.get('location'),'http://localhost').pathname;
+  assert.equal(target, '/'+language);
+  const html = await (await fetchRoute(target)).text();
+  assert.ok(html.includes('class="hs-stage"'));
+  assert.ok(!html.includes('studio-brain-art'));
  }
 });

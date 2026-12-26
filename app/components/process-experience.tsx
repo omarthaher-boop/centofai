@@ -1,4 +1,6 @@
 "use client";
+import MobileOverview from "./mobile-overview";
+import MobileOverviewEnglish from "./mobile-overview-en";
 import { MessageSquare, Users, Layers, PenTool, Code, ShieldCheck, Rocket, Settings } from "lucide-react";
 import SwipeGallery from "./swipe-gallery";
 import Link from "next/link";
@@ -117,7 +119,8 @@ export default function ProcessExperience({ language }: { language: Language }) 
       <div className="header-actions"><LanguageMenu language={language} de={paths.de} en={paths.en} /><a className="header-cta" href={language === "de" ? "/de/projekt-starten" : "/en/start-project"}>{copy.contact}</a><button className="theme-toggle" onClick={toggleTheme} aria-label={theme === "dark" ? copy.light : copy.dark}><ThemeIcon theme={theme} /></button><button ref={toggleRef} className={menuOpen ? "menu-toggle active" : "menu-toggle"} onClick={() => setMenuOpen(!menuOpen)} aria-controls="main-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? (language === "de" ? "Navigation schließen" : "Close navigation") : copy.menu}><span /><span /><span /></button></div>
     </div></header>
 
-    <main id="main-content">
+    <main id="main-content" className={"has-mo"}>
+      {language === "de" ? <MobileOverview page="arbeitsweise" /> : <MobileOverviewEnglish page="arbeitsweise" />}
       <section className="work-hero work-hero-image-mode approved-work-hero" data-language={language} aria-labelledby="work-hero-title">
         <h1 className="sr-only" id="work-hero-title">{copy.heroTitle}</h1>
         <div className="work-hero-media" role="img" aria-label={language === "de" ? "Unsere Arbeitsweise: strukturierte, KI-gestützte und menschlich geprüfte Entwicklung digitaler Lösungen" : "Our workflow: structured, AI-supported and human-reviewed development of digital solutions"}>

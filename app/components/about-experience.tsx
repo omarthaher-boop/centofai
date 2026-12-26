@@ -1,4 +1,6 @@
 "use client";
+import MobileOverview from "./mobile-overview";
+import MobileOverviewEnglish from "./mobile-overview-en";
 import Link from "next/link";
 import LanguageMenu from "./language-menu";
 
@@ -169,7 +171,8 @@ export default function AboutExperience({ language }: { language: Language }) {
       </div>
     </div></header>
 
-    <main id="main-content">
+    <main id="main-content" className={"has-mo"}>
+      {language === "de" ? <MobileOverview page="ueber-uns" /> : <MobileOverviewEnglish page="ueber-uns" />}
       <section className="about-hero approved-visual-hero" data-language={language} aria-labelledby="about-hero-title">
         <div className="about-hero-media" role="img" aria-label={copy.hero.imageAlt}><img src="/centofai-about-blue-violet.webp" width="2172" height="724" loading="eager" decoding="async" fetchPriority="high" alt="" /></div>
         <div className="about-hero-inner"><div className="about-hero-copy">

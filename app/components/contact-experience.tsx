@@ -1,4 +1,6 @@
 "use client";
+import MobileOverview from "./mobile-overview";
+import MobileOverviewEnglish from "./mobile-overview-en";
 import Link from "next/link";
 import LanguageMenu from "./language-menu";
 
@@ -81,6 +83,7 @@ export default function ContactExperience({ language }: { language: Language }) 
     </div></header>
 
     <main className="contact-page-main">
+      {language === "de" ? <MobileOverview page="kontakt" /> : <MobileOverviewEnglish page="kontakt" />}
       <ContactForm language={language} />
     </main>
 
