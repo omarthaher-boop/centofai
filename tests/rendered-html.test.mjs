@@ -461,14 +461,14 @@ test("renders German and English pages with server-side language and localized m
     assert.ok(html.includes("https://centof.ai/#organization"));
     assert.ok(!html.includes('"@type":"Person"'));
     assert.ok(!html.includes('"founder"'));
-    assert.ok(html.includes('"contentUrl":"https://centof.ai/centofai-favicon.png"'));
+    assert.ok(html.includes('"contentUrl":"https://centof.ai/centofai-browser-icon-blue-v2.png"'));
     assert.ok(html.includes('<meta name="googlebot" content="nosnippet"'));
     assert.ok(!html.includes('"disambiguatingDescription"'));
     assert.ok(html.includes('"@type":"OfferCatalog"'));
     assert.ok(html.includes('"@type":"WebPage"'));
-    assert.match(html, /<link rel="icon" href="(?:https:\/\/centof\.ai)?\/centofai-favicon-copper\.png"[^>]*sizes="512x512"[^>]*type="image\/png"/);
+    assert.match(html, /<link rel="icon" href="(?:https:\/\/centof\.ai)?\/centofai-browser-icon-blue-v2\.png"[^>]*sizes="512x512"[^>]*type="image\/png"/);
     assert.ok(!html.includes("[object Object]"), `invalid favicon URL: ${path}`);
-    assert.match(html, /<link rel="shortcut icon" href="(?:https:\/\/centof\.ai)?\/centofai-favicon-copper\.png"/);
+    assert.match(html, /<link rel="shortcut icon" href="(?:https:\/\/centof\.ai)?\/centofai-browser-icon-blue-v2\.png"/);
   }
 });
 
@@ -966,5 +966,41 @@ test("root redirects lead to the new design even with a saved English preference
   const html = await (await fetchRoute(target)).text();
   assert.ok(html.includes('class="hs-stage"'));
   assert.ok(!html.includes('studio-brain-art'));
+ }
+});
+
+
+test("shows all four localized card captions without changing the existing card structure", async () => {
+ const captions = {
+  de: ['Teilen Sie uns Ihre Idee mit.', 'Gemeinsam planen wir Ihre Lösung.', 'KI setzt den Plan in Code um.', 'Ihr Projekt wird geprüft und für die Anwendung freigegeben.'],
+  en: ['Share your idea with us.', 'Together, we plan your solution.', 'AI turns the plan into code.', 'Your project is reviewed and approved for use.'],
+ };
+ for (const [language, sentences] of Object.entries(captions)) {
+  const html = await (await fetchRoute('/'+language)).text();
+  assert.equal((html.match(/class="hs-card-caption"/g) || []).length, 4);
+  for (const sentence of sentences) assert.ok(html.includes('class="hs-card-caption">'+sentence+'</p>'));
+  for (let i=1;i<=4;i++) assert.ok(html.includes('hs-slot hs-s'+i));
+ }
+ const css=await readFile(new URL('../app/home-showcase.css',import.meta.url),'utf8');
+ assert.ok(css.includes('.hs .hs-card-caption'));
+ assert.ok(css.includes('height:300px!important'));
+ assert.ok(css.includes('width:175px;height:330px'));
+});
+
+
+test("learn more opens the full localized overview rather than the homepage service anchor", async () => {
+ for (const [home, overview, label] of [['/de','/de/entdecken','Mehr erfahren'],['/en','/en/discover','Learn more']]) {
+  const html=await (await fetchRoute(home)).text();
+  const button=[...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].find(m=>m[1].includes('hs-button hs-soft'));
+  assert.ok(button && button[1].includes('href="'+overview+'"') && button[2].includes(label));
+  const response=await fetchRoute(overview);assert.equal(response.status,200);
+  const body=await response.text();
+  for(const id of ['services','products','process'])assert.ok(body.includes('id="'+id+'"'));
+  assert.ok(html.includes('/centofai-apple-touch-blue-v2.png'));
+  assert.ok(!html.includes('/centofai-favicon-copper.png'));
+ }
+ for(const [name,size] of [['centofai-browser-icon-blue-v2.png',512],['centofai-apple-touch-blue-v2.png',180]]){
+  const bytes=await readFile(new URL('../public/'+name,import.meta.url));
+  assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);
  }
 });

@@ -176,3 +176,7 @@
  .hs-en .hs-stage:not([data-step="1"]) .hs-s2::after{content:"Accounts → Forecast"}
  .hs-en .hs-stage:not([data-step="3"]) .hs-s4::after{content:"Finance dashboard"}
 }
+
+/* Short captions share the existing card footer; card geometry and animations stay unchanged. */
+.hs-caption-footer{flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.hs .hs-card-caption{margin:0;color:#fff;text-align:center;font:500 14px/1.35 'Inter Variable',sans-serif;text-wrap:pretty}

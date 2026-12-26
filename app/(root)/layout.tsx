@@ -12,9 +12,9 @@ export const metadata: Metadata = {
   title: "CentofAi",
   robots: { index: false, follow: true },
   icons: {
-    icon: [{ url: "/centofai-favicon-copper.png", type: "image/png", sizes: "512x512" }],
-    shortcut: "/centofai-favicon-copper.png",
-    apple: [{ url: "/centofai-favicon-copper.png", type: "image/png", sizes: "512x512" }],
+    icon: [{ url: "/centofai-browser-icon-blue-v2.png", type: "image/png", sizes: "512x512" }],
+    shortcut: "/centofai-browser-icon-blue-v2.png",
+    apple: [{ url: "/centofai-apple-touch-blue-v2.png", type: "image/png", sizes: "180x180" }],
   },
 };
 

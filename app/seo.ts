@@ -278,8 +278,8 @@ export function globalStructuredData(language: SeoLanguage) {
       logo: {
         "@type": "ImageObject",
         "@id": "https://centof.ai/#logo",
-        url: "https://centof.ai/centofai-favicon.png",
-        contentUrl: "https://centof.ai/centofai-favicon.png",
+        url: "https://centof.ai/centofai-browser-icon-blue-v2.png",
+        contentUrl: "https://centof.ai/centofai-browser-icon-blue-v2.png",
         width: 512,
         height: 512,
         caption: "CentofAi",

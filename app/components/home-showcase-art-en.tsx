@@ -16,7 +16,7 @@ export function SceneCards() {
 <span className="hs-tl" style={{ display: "block", animationDelay: "1.6s" }}>{"forecast.”"}</span>
 </div>
 </div>
-<div style={{ fontSize: "12px", fontWeight: "600", color: "#c084fc" }}>{"Human"}</div>
+<div className="hs-caption-footer"><p className="hs-card-caption">Share your idea with us.</p><div style={{ fontSize: "12px", fontWeight: "600", color: "#c084fc" }}>{"Human"}</div></div>
 </div>
 </div>
 <div className="hs-slot hs-s2">
@@ -47,7 +47,7 @@ export function SceneCards() {
 <span style={{ marginTop: "9px", padding: "1px 5px", borderRadius: "6px", background: "#c084fc", font: "600 9px 'Inter Variable',sans-serif" }}>{"You"}</span>
 </div>
 </div>
-<div style={{ fontSize: "12px", fontWeight: "600", color: "#22d3ee" }}>{"Human"}</div>
+<div className="hs-caption-footer"><p className="hs-card-caption">Together, we plan your solution.</p><div style={{ fontSize: "12px", fontWeight: "600", color: "#22d3ee" }}>{"Human"}</div></div>
 </div>
 </div>
 <div className="hs-slot hs-s3">
@@ -94,7 +94,7 @@ export function SceneCards() {
 </div>
 </div>
 </div>
-<div style={{ fontSize: "12px", fontWeight: "600", color: "#fb923c" }}>{"AI"}</div>
+<div className="hs-caption-footer"><p className="hs-card-caption">AI turns the plan into code.</p><div style={{ fontSize: "12px", fontWeight: "600", color: "#fb923c" }}>{"AI"}</div></div>
 </div>
 </div>
 <div className="hs-slot hs-s4">
@@ -192,7 +192,7 @@ export function SceneCards() {
 </div>
 </div>
 </div>
-<div style={{ fontSize: "12px", fontWeight: "600", color: "#4ade80" }}>{"Human ✓"}</div>
+<div className="hs-caption-footer"><p className="hs-card-caption">Your project is reviewed and approved for use.</p><div style={{ fontSize: "12px", fontWeight: "600", color: "#4ade80" }}>{"Human ✓"}</div></div>
 </div>
 </div>
 </>;

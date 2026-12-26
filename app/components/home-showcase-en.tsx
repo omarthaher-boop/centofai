@@ -96,7 +96,7 @@ export default function HomeShowcaseEnglish() {
         <div className="hs-buttons">
           <Link className="hs-button hs-solid" href="/en/contact">Discuss your idea</Link>
           <Link className="hs-button hs-line" href="/en/products">Our tools</Link>
-          <a className="hs-button hs-soft" href="#mehr">Learn more <span aria-hidden="true">↓</span></a>
+          <Link className="hs-button hs-soft" href="/en/discover">Learn more <span aria-hidden="true">↓</span></Link>
         </div>
 
         <div ref={stage} className="hs-stage" data-step={step} onPointerMove={tilt} onPointerLeave={levelOut} onClick={openLayer}>
